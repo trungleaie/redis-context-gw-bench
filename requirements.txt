@@ -1,0 +1,9 @@
+# Đã chạy thử trên Python 3.12 (venv .venv)
+ollama>=0.6.1,<0.7
+tiktoken>=0.12,<0.15
+numpy>=2.2,<3
+redis>=6.0,<9
+redisvl>=0.13,<0.34
+jsonschema>=4.23,<5
+rich>=14.0,<16
+pytest>=8.4,<10

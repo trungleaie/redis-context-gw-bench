@@ -1,0 +1,14 @@
+name: redis-context-gw-bench
+services:
+  redis:
+    image: redis:8
+    container_name: context-gw-bench-redis
+    # Index được dựng lại mỗi lần chạy nên không cần lưu xuống đĩa
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:6379:6379"   # chỉ mở cho máy local
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10

@@ -1,0 +1,31 @@
+# Môi trường Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Kết quả chạy và cache cục bộ (sinh lại được)
+results/
+catalog/.cache/
+*.npz
+
+# Cấu hình / bí mật cục bộ
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Ghi chú làm việc cá nhân, không public
+practice-*.md
+CLAUDE.md
+.claude/
+
+# Editor / hệ điều hành
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,6 @@
+[server]
+address = "127.0.0.1"   # chỉ mở cho máy local
+headless = false
+
+[browser]
+gatherUsageStats = false
