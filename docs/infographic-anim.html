@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Infographic 90 tool (bản động)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+/* Bản động của infographic 1080×1350. Không dùng CSS transition: mọi trạng thái được tính từ thời điểm t
+   trong window.renderAt(t), để script docs/render-infographic.mjs chụp từng khung hình một cách tất định.
+   Mở file này trong trình duyệt thì nó tự chạy lặp lại.
+   Số liệu: lần chạy câu mặc định (54.916 / 15.201 token) và lần chạy 8 câu (466K / 95K). */
+:root {
+  --bg: #F5F6F8; --surface: #FFFFFF; --ink: #191919; --ink-2: #5F6570; --line: #DCE0E6;
+  --a: #f47230; --a-ghost: #FBEDE5;      /* Cách 1: nạp hết */
+  --b: #257de0; --b-soft: #BFD9F7;       /* Cách 2: search khi cần */
+  --idle: #D9DDE3; --good: #008a17;
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { width: 1080px; height: 1350px; overflow: hidden }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); padding: 40px 48px 30px; display: flex; flex-direction: column; gap: 16px }
+
+.eyebrow { font-size: 15px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2) }
+h1 { font-size: 46px; line-height: 1.12; font-weight: 800; letter-spacing: -.01em; margin-top: 8px }
+.sub { font-size: 20px; color: var(--ink-2); margin-top: 10px; line-height: 1.4 }
+.level { font-size: 15px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 12px }
+.level::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+
+/* ---------- Tầng 1 ---------- */
+.how { display: grid; grid-template-columns: 1fr 1fr; gap: 20px }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px 14px; display: flex; flex-direction: column; gap: 10px }
+.card h2 { font-size: 23px; font-weight: 700; display: flex; align-items: center; gap: 10px }
+.dot { width: 14px; height: 14px; border-radius: 4px; flex: none }
+.card p.desc { font-size: 16.5px; line-height: 1.4; color: var(--ink-2); min-height: 46px }
+.box { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px }
+.box.out { border: 2px dashed #AEB4BE }
+.box-title { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap }
+.box.out .box-title { color: var(--ink-2) }
+.pill { align-self: flex-start; font-size: 13.5px; font-weight: 500; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 12px }
+.grid { display: grid; grid-template-columns: repeat(15, 21px); gap: 3px; justify-content: center }
+.sq { width: 21px; height: 21px; border-radius: 4px; background: var(--idle); position: relative }
+.card.a .sq { background: var(--a-ghost) }
+.card.a .sq.on { background: var(--a) }
+.card.b .sq.found { background: var(--b-soft) }
+.sq.used { background: var(--ink) !important }
+.sq.used::after { content: "✓"; position: absolute; inset: 0; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center }
+.gw { display: flex; gap: 8px; align-items: center; height: 30px }
+.gw .tool { font-size: 13.5px; font-weight: 600; color: #fff; background: var(--b); border-radius: 6px; padding: 5px 10px }
+.gw .tool.active { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink) }
+.gw .plus { font-size: 13.5px; color: var(--ink-2); white-space: nowrap }
+.mini { display: flex; gap: 3px }
+.mini .sq { width: 16px; height: 16px; border-radius: 3px; background: var(--b-soft); visibility: hidden }
+.mini .sq.show { visibility: visible }
+.arrow { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; justify-content: center; height: 24px; white-space: nowrap }
+.arrow svg { flex: none }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13.5px; color: var(--ink-2) }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block }
+.stat { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 10px }
+.stat b { font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap }
+.stat span { font-size: 14.5px; color: var(--ink-2); text-align: right; line-height: 1.3; white-space: nowrap }
+
+/* ---------- Tầng 2 ---------- */
+.results { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; flex: 1; min-height: 0 }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 22px; display: flex; flex-direction: column; gap: 18px; justify-content: center }
+.metric { display: flex; flex-direction: column; gap: 10px }
+.metric-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px }
+.metric-head h3 { font-size: 17px; font-weight: 700 }
+.metric-head small { font-size: 13.5px; color: var(--ink-2); font-weight: 400 }
+.delta { font-size: 34px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; transform-origin: right center }
+.bar-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 10px; font-size: 14.5px }
+.bar-row .name { color: var(--ink-2); font-weight: 500 }
+.bar-wrap { display: flex; align-items: center; gap: 10px; height: 28px }
+.bar { height: 28px; border-radius: 0 4px 4px 0; width: 0 }
+.bar.a { background: var(--a) } .bar.b { background: var(--b) }
+.val { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
+.sep { height: 1px; background: var(--line) }
+.tiles { display: flex; flex-direction: column; gap: 10px }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 18px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px }
+.tile .k { font-size: 13.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-2) }
+.tile .v { font-size: 23px; font-weight: 800; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 8px }
+.tile .n { font-size: 14px; color: var(--ink-2); line-height: 1.35 }
+.ok { width: 24px; height: 24px; border-radius: 50%; background: var(--good); color: #fff; font-size: 15px; display: inline-grid; place-items: center; font-weight: 700 }
+
+footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45 }
+footer b { color: var(--ink); font-weight: 700; font-size: 15px; white-space: nowrap }
+</style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Thử nghiệm AI agent · chạy 100% trên laptop</div>
+    <h1>AI có 90 tool. Mỗi câu hỏi chỉ cần 2.</h1>
+    <p class="sub">Vậy có nên bắt AI đọc lại cả 90 ở mọi lượt gọi? Tôi đo hai cách, giữ nguyên model, câu hỏi và dữ liệu.</p>
+  </header>
+
+  <div class="level">Hai cách đưa tool cho AI</div>
+  <section class="how">
+    <div class="card a" id="card-a">
+      <h2><span class="dot" style="background:var(--a)"></span>Cách 1 · Nạp hết</h2>
+      <p class="desc">Mô tả của cả 90 tool được gửi kèm trong mọi lượt gọi, dù chỉ dùng 2.</p>
+      <div class="box" id="box-a1">
+        <div class="box-title">Lượt gọi 1 · AI đọc câu hỏi + 90 mô tả</div>
+        <div class="grid" id="grid-a1"></div>
+      </div>
+      <div class="arrow" id="arrow-a">
+        <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 1v17" stroke="#191919" stroke-width="2" fill="none"/><path d="M3 13l6 7 6-7" stroke="#191919" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        có dữ liệu từ tool, gọi tiếp để trả lời
+      </div>
+      <div class="box" id="box-a2">
+        <div class="box-title">Lượt gọi 2 · AI đọc lại cả 90 mô tả</div>
+        <div class="grid" id="grid-a2"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--a)"></i>mô tả tool trong prompt (90)</span>
+        <span><i style="background:var(--ink)"></i>tool được dùng (2)</span>
+      </div>
+      <div class="stat"><b id="count-a">0 token</b><span id="cap-a">AI đã đọc</span></div>
+    </div>
+
+    <div class="card b" id="card-b">
+      <h2><span class="dot" style="background:var(--b)"></span>Cách 2 · Search khi cần</h2>
+      <p class="desc">AI chỉ cầm 2 tool: một để tìm, một để chạy. Cần tool nào thì tra tool đó.</p>
+      <div class="box">
+        <div class="box-title">AI phải đọc ở mỗi lượt gọi</div>
+        <span class="pill">Câu hỏi của người dùng</span>
+        <div class="gw"><span class="tool" id="chip-search">search_tools</span><span class="tool" id="chip-run">run_tool</span><span class="plus">2 tool cố định</span></div>
+        <div class="gw"><span class="mini" id="mini"></span><span class="plus" id="mini-label"></span></div>
+      </div>
+      <div class="arrow">
+        <svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 21V4" stroke="#191919" stroke-width="2" fill="none"/><path d="M3 9l6-7 6 7" stroke="#191919" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <span id="status-b"></span>
+      </div>
+      <div class="box out">
+        <div class="box-title">Kho 90 tool · nằm ngoài prompt</div>
+        <div class="grid" id="grid-b"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--idle)"></i>trong kho, không tốn token</span>
+        <span><i style="background:var(--b-soft)"></i>được tìm thấy (10)</span>
+        <span><i style="background:var(--ink)"></i>được dùng (2)</span>
+      </div>
+      <div class="stat"><b id="count-b">0 token</b><span id="cap-b">AI đã đọc</span></div>
+    </div>
+  </section>
+
+  <div class="level" id="level-2">Kết quả đo trên cùng một câu hỏi</div>
+  <section class="results" id="results">
+    <div class="panel">
+      <div class="metric">
+        <div class="metric-head">
+          <h3>Lượng chữ AI phải đọc <small>(input token, quyết định chi phí)</small></h3>
+          <span class="delta" id="delta-tok">−72%</span>
+        </div>
+        <div class="bar-row"><span class="name">Nạp hết</span><div class="bar-wrap"><div class="bar a" id="tok-a"></div><span class="val" id="tok-a-v"></span></div></div>
+        <div class="bar-row"><span class="name">Search</span><div class="bar-wrap"><div class="bar b" id="tok-b"></div><span class="val" id="tok-b-v"></span></div></div>
+      </div>
+      <div class="sep"></div>
+      <div class="metric">
+        <div class="metric-head">
+          <h3>Thời gian trả lời <small>(trên máy local)</small></h3>
+          <span class="delta" id="delta-time">nhanh hơn 4 lần</span>
+        </div>
+        <div class="bar-row"><span class="name">Nạp hết</span><div class="bar-wrap"><div class="bar a" id="time-a"></div><span class="val" id="time-a-v"></span></div></div>
+        <div class="bar-row"><span class="name">Search</span><div class="bar-wrap"><div class="bar b" id="time-b"></div><span class="val" id="time-b-v"></span></div></div>
+      </div>
+    </div>
+
+    <div class="tiles">
+      <div class="tile" id="tile-1">
+        <div class="k">Đáp án</div>
+        <div class="v"><span class="ok">✓</span>Cả hai đều đúng</div>
+        <div class="n">Cùng gọi đúng 2 tool, cùng ra một kết quả.</div>
+      </div>
+      <div class="tile" id="tile-2">
+        <div class="k">Cái giá của cách search</div>
+        <div class="v">2 → 5 lượt gọi AI</div>
+        <div class="n">Phải tìm trước rồi mới chạy.</div>
+      </div>
+      <div class="tile" id="tile-3">
+        <div class="k">Mở rộng ra 8 câu hỏi</div>
+        <div class="v">8/8 và 8/8 · −80%</div>
+        <div class="n">Cùng đúng hết; token giảm từ 466K xuống 95K.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>qwen3.5:9b chạy bằng Ollama · 90 tool ≈ 27K token · tìm tool bằng bge-m3 + Redis<br>
+      Giới hạn: 1 model, dữ liệu giả lập. Project học tập, không liên kết với Redis.</span>
+    <b>github.com/trungleaie/redis-context-gw-bench</b>
+  </footer>
+
+<script>
+// ---------- Dữ liệu thật của lần chạy ----------
+const USED = [1, 62];                                  // list_tickets_by_customer, get_latest_invoice
+const FOUND_1 = [1, 3, 4, 25, 26];                     // search lần 1 (ticket)
+const FOUND_2 = [60, 61, 62, 67, 68];                  // search lần 2 (hóa đơn)
+const A_CALLS = [27267, 27649];                        // token ước tính từng lượt, Cách 1
+const B_CUM = [606, 3234, 6115, 10578, 15201];         // token cộng dồn sau từng lượt, Cách 2
+const B_STATUS = [
+  "Lượt 1 · search_tools: tìm tool về ticket",
+  "Lượt 2 · run_tool: lấy danh sách ticket",
+  "Lượt 3 · search_tools: tìm tool về hóa đơn",
+  "Lượt 4 · run_tool: lấy hóa đơn gần nhất",
+  "Lượt 5 · AI trả lời người dùng",
+];
+const B_IDLE = "mỗi lần search trả về 5 mô tả phù hợp nhất";
+
+// ---------- Mốc thời gian (giây) ----------
+const T = {
+  a1: [0.8, 2.0], aPick: 2.15, aArrow: [2.3, 2.6], a2: [2.7, 3.9],
+  switchAB: [4.0, 4.3],
+  b: [4.4, 5.7, 7.0, 8.3, 9.6], bEnd: 10.8,
+  switchRes: [10.8, 11.1],
+  tok: [11.2, 12.2], tokDelta: [12.2, 12.45],
+  time: [12.5, 13.3], timeDelta: [13.3, 13.55],
+  tiles: [13.7, 14.0, 14.3],
+};
+window.DURATION = 14.7;
+
+// ---------- Dựng DOM tĩnh ----------
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString("vi-VN");
+const mk = (parent, n) => Array.from({ length: n }, () => parent.appendChild(Object.assign(document.createElement("span"), { className: "sq" })));
+const gA1 = mk($("grid-a1"), 90), gA2 = mk($("grid-a2"), 90), gB = mk($("grid-b"), 90), mini = mk($("mini"), 10);
+
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const prog = (t, [a, b]) => clamp((t - a) / (b - a));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const lerp = (a, b, p) => a + (b - a) * p;
+const BAR_W = 330;
+
+window.renderAt = function (t) {
+  // --- Tiêu điểm: thẻ đang "diễn" thì rõ, phần còn lại mờ đi ---
+  const toB = prog(t, T.switchAB), toRes = prog(t, T.switchRes);
+  $("card-a").style.opacity = lerp(lerp(1, 0.38, toB), 1, toRes);
+  $("card-b").style.opacity = lerp(0.38, 1, toB);
+  $("results").style.opacity = $("level-2").style.opacity = lerp(0.3, 1, toRes);
+
+  // --- Cách 1: hai lượt gọi, mỗi lượt nạp đủ 90 mô tả ---
+  const p1 = prog(t, T.a1), p2 = prog(t, T.a2);
+  const n1 = Math.floor(p1 * 90 + 1e-6), n2 = Math.floor(p2 * 90 + 1e-6);
+  gA1.forEach((s, i) => (s.className = "sq" + (i < n1 ? " on" : "") + (i < n1 && t >= T.aPick && USED.includes(i) ? " used" : "")));
+  gA2.forEach((s, i) => (s.className = "sq" + (i < n2 ? " on" : "") + (i < n2 && USED.includes(i) ? " used" : "")));
+  $("arrow-a").style.opacity = prog(t, T.aArrow);
+  $("box-a2").style.opacity = lerp(0.3, 1, prog(t, [T.a2[0] - 0.2, T.a2[0]]));
+  $("count-a").textContent = fmt(A_CALLS[0] * p1 + A_CALLS[1] * p2) + " token";
+  $("cap-a").textContent = p2 >= 1 ? "AI đã đọc sau 2 lượt gọi" : t >= T.a2[0] ? "đang đọc · lượt gọi 2/2" : t >= T.a1[0] ? "đang đọc · lượt gọi 1/2" : "AI đã đọc";
+
+  // --- Cách 2: năm lượt gọi, mỗi lượt chỉ mang 2 tool + những gì đã tìm ---
+  const k = T.b.filter((s) => t >= s).length;                 // số lượt đã bắt đầu
+  const prev = k >= 2 ? B_CUM[k - 2] : 0;
+  const cur = k >= 1 ? lerp(prev, B_CUM[k - 1], ease(prog(t, [T.b[k - 1], T.b[k - 1] + 0.6]))) : 0;
+  $("count-b").textContent = fmt(cur) + " token";
+  const running = k >= 1 && t < T.bEnd;
+  $("cap-b").textContent = k === 0 ? "AI đã đọc" : running ? `đang đọc · lượt gọi ${k}/5` : "AI đã đọc sau 5 lượt gọi";
+  $("status-b").textContent = running ? B_STATUS[k - 1] : B_IDLE;
+  const inCall = (i) => t >= T.b[i] && t < T.b[i] + 1.2;
+  $("chip-search").className = "tool" + (inCall(0) || inCall(2) ? " active" : "");
+  $("chip-run").className = "tool" + (inCall(1) || inCall(3) ? " active" : "");
+
+  const shown = (start, j) => t >= start + 0.3 + j * 0.08;      // 5 ô sáng lần lượt
+  const found = new Set();
+  FOUND_1.forEach((idx, j) => shown(T.b[0], j) && found.add(idx));
+  FOUND_2.forEach((idx, j) => shown(T.b[2], j) && found.add(idx));
+  const used = new Set();
+  if (t >= T.b[1] + 0.45) used.add(USED[0]);
+  if (t >= T.b[3] + 0.45) used.add(USED[1]);
+  gB.forEach((s, i) => (s.className = "sq" + (found.has(i) ? " found" : "") + (used.has(i) ? " used" : "")));
+  let nMini = 0;
+  mini.forEach((s, j) => {
+    const on = j < 5 ? shown(T.b[0] + 0.15, j) : shown(T.b[2] + 0.15, j - 5);
+    s.className = "sq" + (on ? " show" : "");
+    if (on) nMini++;
+  });
+  $("mini-label").textContent = nMini ? `+ ${nMini} mô tả tool vừa tìm được` : "";
+
+  // --- Kết quả: thanh mọc ra đúng tỷ lệ, số chạy theo ---
+  const pt = ease(prog(t, T.tok)), pm = ease(prog(t, T.time));
+  const setBar = (id, frac, text, show) => {
+    $(id).style.width = Math.round(frac * BAR_W) + "px";
+    $(id + "-v").textContent = text;
+    $(id + "-v").style.opacity = show ? 1 : 0;
+  };
+  setBar("tok-a", pt, fmt(54916 * pt), pt > 0);
+  setBar("tok-b", pt * (15201 / 54916), fmt(15201 * pt), pt > 0);
+  setBar("time-a", pm, Math.round(105 * pm) + " giây", pm > 0);
+  setBar("time-b", pm * (25 / 105.1), Math.round(25 * pm) + " giây", pm > 0);
+  const pop = (id, range) => {
+    const p = ease(prog(t, range));
+    $(id).style.opacity = p;
+    $(id).style.transform = `scale(${lerp(0.8, 1, p)})`;
+  };
+  pop("delta-tok", T.tokDelta);
+  pop("delta-time", T.timeDelta);
+  T.tiles.forEach((start, i) => {
+    const p = ease(prog(t, [start, start + 0.25]));
+    const el = $("tile-" + (i + 1));
+    el.style.opacity = p;
+    el.style.transform = `translateY(${lerp(10, 0, p)}px)`;
+  });
+};
+
+// Mở trực tiếp trong trình duyệt: tự chạy lặp lại (giữ khung cuối 3,5 giây). Script chụp hình đặt ?still để tắt.
+renderAt(window.DURATION);
+if (!location.search.includes("still")) {
+  const LOOP = window.DURATION + 3.5;
+  const t0 = performance.now();
+  const tick = () => { renderAt(((performance.now() - t0) / 1000) % LOOP); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

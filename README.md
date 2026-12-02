@@ -17,12 +17,12 @@ Agent có **90 tool** nhưng prompt chỉ mang **2**. Benchmark đo token thật
 
 <p align="center">
   <a href="docs/infographic-2-cach.png">
-    <img src="docs/infographic-2-cach.png" width="520"
+    <img src="docs/infographic-2-cach.gif" width="520"
          alt="Hai cách đưa tool cho AI. Cách 1 nạp hết: mô tả của cả 90 tool được gửi ở mỗi lượt gọi, khoảng 27.000 token mỗi lượt. Cách 2 search khi cần: chỉ gửi 2 tool cố định và 5 mô tả vừa tìm được, khoảng 600 đến 4.600 token mỗi lượt. Kết quả trên cùng một câu hỏi: input token 54.916 so với 15.201 (giảm 72%), thời gian 105 giây so với 25 giây, cả hai đều trả lời đúng, số lượt gọi tăng từ 2 lên 5. Trên 8 câu hỏi: cùng đúng 8/8, token giảm 80%.">
   </a>
 </p>
 <p align="center"><sub>Kết quả mẫu trên một máy, một model (<code>qwen3.5:9b</code>). Số của bạn sẽ khác; xem
-<a href="#vì-sao-số-của-bạn-có-thể-khác-bài-gốc">lý do</a>. Bấm vào ảnh để xem cỡ đầy đủ.</sub></p>
+<a href="#vì-sao-số-của-bạn-có-thể-khác-bài-gốc">lý do</a>. Ảnh động lặp lại sau 19 giây; bấm vào để xem ảnh tĩnh cỡ đầy đủ.</sub></p>
 
 **Mục lục:** [Bắt đầu nhanh](#bắt-đầu-nhanh-không-cần-gõ-lệnh) · [Vấn đề và giải pháp](#vấn-đề-và-giải-pháp) ·
 [Kết quả mẫu](#kết-quả-mẫu) · [Cài đặt thủ công](#cài-đặt-thủ-công) · [Chạy benchmark (CLI)](#chạy-benchmark-cli) · [Đọc bảng kết quả](#đọc-bảng-kết-quả) ·
@@ -291,7 +291,7 @@ redis-context-gw-bench/
 ├── run_benchmark.py        # CLI, bảng rich, file kết quả
 ├── dashboard/              # Streamlit: app.py, state.py, charts.py, setup_ops.py (thao tác môi trường), pages/
 ├── start.sh                # Một lệnh: venv + cài đặt + mở dashboard
-├── docs/                   # Infographic trong README (PNG) và file nguồn HTML của nó
+├── docs/                   # Infographic động trong README (GIF, MP4, PNG), file nguồn HTML và script dựng lại
 ├── tests/                  # pytest
 ├── docker-compose.yml      # Redis 8, chỉ mở 127.0.0.1:6379
 └── results/                # (bị git bỏ qua) JSON + Markdown mỗi lần chạy
